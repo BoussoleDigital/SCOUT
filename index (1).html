@@ -1,0 +1,137 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142B36"><title>بوصلة — منصة الشباب</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#142B36;--teal:#1F4E5F;--gold:#D9A441;--paper:#F2F5F4;--line:#D3DCDA;--mut:#5B6F76;--ok:#2E7D5B;font-family:Cairo,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}body{background:var(--paper);color:var(--ink);line-height:1.8}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1080px;margin:auto;padding:0 20px}
+.top{background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;align-items:center;gap:14px;height:62px}
+.brand{font-weight:900;font-size:1.3rem;letter-spacing:.05em}.brand i{color:var(--gold);font-style:normal;margin-inline-end:6px}
+nav{display:flex;gap:2px;margin-inline-start:auto;overflow-x:auto}
+nav a{padding:6px 11px;border-radius:8px;font-size:.92rem;white-space:nowrap;color:#C9D6DA}
+nav a.on,nav a:hover{background:#ffffff18;color:#fff}
+.btn{border:0;border-radius:10px;padding:9px 18px;font-weight:700;cursor:pointer;display:inline-block;background:var(--gold);color:var(--ink)}
+.btn.line{background:none;border:1.5px solid currentColor}.btn.sm{padding:5px 12px;font-size:.88rem}
+.hero{background:var(--ink);color:#fff;padding:56px 0 70px}
+.hero .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center}
+.hero h1{font-size:clamp(2.2rem,6vw,3.8rem);font-weight:900;line-height:1.25;margin-bottom:14px}
+.hero p{color:#C9D6DA;max-width:46ch;margin-bottom:22px}
+.hero .btn+.btn{margin-inline-start:8px}
+#cmp{width:100%;max-width:330px;margin:auto;display:block}
+#nd{transform-box:fill-box;transform-origin:center;transition:transform .25s ease-out}
+.sec{padding:46px 0}.sec.alt{background:#E6ECEA}
+h2{font-size:1.7rem;font-weight:800;margin-bottom:8px}h3{font-size:1.1rem;font-weight:800}
+.lead{color:var(--mut);max-width:60ch;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
+.card.k{border-top:4px solid var(--gold)}
+.muted{color:var(--mut);font-size:.92rem}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 18px;cursor:pointer;font-weight:700}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+ul.tick{list-style:none;padding:0}ul.tick li{padding:5px 0;padding-inline-start:26px;position:relative}
+ul.tick li:before{content:"✦";position:absolute;inset-inline-start:0;color:var(--gold)}
+.soon{text-align:center;padding:70px 20px}.soon b{font-size:3rem;color:var(--gold);display:block}
+form.f{display:grid;gap:14px;max-width:520px}
+label{display:grid;gap:4px;font-weight:600;font-size:.92rem}
+input,select,textarea{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
+.note{background:#FFF6DF;border:1px solid #EBD290;border-radius:10px;padding:12px 14px;font-size:.92rem}
+.ok{background:#E4F3EC;border-color:#A9D5BE}
+footer{background:var(--ink);color:#9DB0B6;text-align:center;padding:22px;font-size:.9rem}
+.space{display:grid;grid-template-columns:230px 1fr;gap:22px;padding:26px 0 50px}
+.side{display:grid;gap:4px;align-content:start;position:sticky;top:78px}
+.side a{padding:9px 14px;border-radius:10px;font-weight:600;background:#fff;border:1px solid var(--line)}
+.side a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bar{height:9px;background:#DDE5E3;border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--gold)}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.pass{background:var(--ink);color:#fff;border-radius:18px;padding:24px;max-width:430px;border:2px solid var(--gold)}
+.pass .id{font-family:monospace;letter-spacing:.14em;color:var(--gold);font-size:1.1rem}
+.chip{display:inline-block;background:#ffffff1c;border-radius:99px;padding:2px 12px;font-size:.82rem;margin:3px 0 0 4px}
+.chip.d{background:#E3EAE8;color:var(--ink)}
+.steps{display:flex;gap:0;flex-wrap:wrap}.steps div{flex:1;min-width:130px;padding:14px;background:#fff;border:1px solid var(--line);text-align:center;font-weight:700}
+.steps .on{background:var(--gold)}
+@media(max-width:760px){.hero .wrap,.space{grid-template-columns:1fr}.side{position:static;display:flex;overflow-x:auto}.side a{white-space:nowrap}#cmp{max-width:220px}}
+@media(prefers-reduced-motion:reduce){#nd{transition:none}}
+
+:root{--ink:#0E2230;--gold2:#F0CC7E}
+body{background:#F4F6F5}
+.top{background:#0E2230EB;backdrop-filter:blur(10px);border-bottom:1px solid #ffffff14}
+nav{overflow:visible}nav a{padding:7px 12px;font-weight:600;border-radius:0}
+nav a.on,nav a:hover{background:none;color:var(--gold2);box-shadow:inset 0 -2px 0 var(--gold)}
+.btn{background:linear-gradient(135deg,#F0CC7E,#D9A441);box-shadow:0 6px 18px #D9A44138;border-radius:12px}
+.btn.line{background:none;box-shadow:none}
+.hero{background:radial-gradient(55% 80% at 12% 0,#2B5A6E 0,transparent 62%),radial-gradient(40% 60% at 92% 100%,#D9A44130,transparent 70%),var(--ink);padding:78px 0 110px}
+.hero h1{font-size:clamp(2.4rem,6.5vw,4.2rem);letter-spacing:-.01em}
+.hub{margin-top:-62px;position:relative;z-index:2}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:4px;align-content:start;transition:transform .2s,border-color .2s;box-shadow:0 12px 32px #0E223016}
+.tile:hover{transform:translateY(-3px);border-color:var(--gold)}
+.tile svg{width:30px;height:30px;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
+.tile b{font-weight:800;font-size:1.05rem}.tile span{color:var(--mut);font-size:.85rem;line-height:1.5}
+.tile.dk{background:var(--ink);border-color:var(--ink)}.tile.dk b{color:#fff}.tile.dk span{color:#9DB0B6}
+.ph{background:radial-gradient(50% 120% at 10% 0,#2B5A6E 0,transparent 65%),var(--ink);color:#fff;padding:46px 0 50px;border-bottom:3px solid var(--gold)}
+.ph h1{font-size:2.4rem;font-weight:900;line-height:1.3}.ph p{color:#B9C8CD;max-width:60ch}
+.sec{padding:52px 0}.card{border-radius:18px}
+.burger{display:none;margin-inline-start:auto}
+#menu{position:fixed;inset:62px 0 0;background:var(--ink);padding:18px;display:none;z-index:4;overflow:auto}#menu.open{display:block}
+#menu .tiles{grid-template-columns:1fr 1fr;gap:10px}
+#menu .tile{background:#ffffff0d;border-color:#ffffff1f;box-shadow:none;padding:16px}#menu .tile b{color:#fff}#menu .tile span{color:#9DB0B6}
+@media(max-width:960px){nav{display:none}.burger{display:inline-block}.tiles{grid-template-columns:1fr 1fr}.hub{margin-top:-50px}}
+@media(max-width:760px){.side{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}.side a{white-space:normal;text-align:center;font-size:.82rem;padding:8px 4px;line-height:1.4}.ph h1{font-size:1.8rem}}
+</style></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="#/home"><i>✦</i>بوصلة</a><nav id="nav"></nav><button class="btn sm burger" onclick="$('#menu').classList.toggle('open')">القائمة</button><a class="btn sm" href="#/space/profile">مساحتي</a></div></header><div id="menu"></div>
+<main id="v"></main>
+<footer>بوصلة — اكتشف نفسك، ابنِ قدراتك، اصنع أثرك.</footer>
+<script>
+const $=s=>document.querySelector(s),H=x=>x.join('');
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const NAV=[['home','الرئيسية'],['about','عن بوصلة'],['program','البرنامج'],['camps','المعسكرات'],['stories','قصص الأثر'],['join','انضم إلينا'],['partner','كن شريكًا'],['contact','تواصل معنا']];
+const SPACE=[['profile','ملفي الشخصي'],['passport','جواز المشارك'],['goals','أهدافي وخطتي'],['tasks','مهامي وتحدياتي'],['career','مساري المهني'],['mentor','موجهي والمواعيد'],['projects','مشاريعي ومبادراتي'],['awards','إنجازاتي وشهاداتي'],['community','مجتمع بوصلة']];
+const STAGES={
+ 'اكتشف':{t:'بناء الشخصية واكتشاف القدرات',p:['تقييم الميول والقيم ونقاط القوة','ورشات الوعي بالذات والثقة والتواصل','تجربة مجالات مختلفة قبل الاختيار','خطة شخصية واضحة بنهاية المرحلة']},
+ 'رافق':{t:'المرافقة والتكوين والمسارات المهنية',p:['موجّه مخصص لكل مشارك','دورات تكوينية عملية في المهارات','مسارات مهنية: رقمي، إعلام، تقنية، ريادة','مواعيد مرافقة دورية ومتابعة التقدم']},
+ 'أثّر':{t:'الابتكار والمبادرات المجتمعية',p:['تحديد تحدٍّ حقيقي في محيطك','العمل في فرق على مشروع أو مبادرة','عرض المبادرة أمام لجنة وشركاء','دعم الأفكار الجاهزة للانطلاق']}};
+let stage='اكتشف',S={sp:store.get('bsl_space',{goals:[['إتقان مهارة تصميم أساسية',40],['قراءة كتاب كل شهر',65]],tasks:[['إكمال اختبار الميول',1],['كتابة رسالة إلى نفسي بعد سنة',0],['تحدي الأسبوع: حدّث مهارة جديدة في ٣ أيام',0]],posts:[['سارة','بدأت اليوم مرحلة «اكتشف». أي نصيحة؟'],['يوسف','أنهيت أول مهمة في مساري الرقمي.']]})};
+const save=()=>store.set('bsl_space',S.sp);
+const IC={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',about:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v6M12 7.5v.01',program:'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',camps:'M3 20L12 5l9 15zM12 20v-7',stories:'M4 5h16v11H9l-5 4z',join:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6',partner:'M9 12a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM15 12a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 21c0-3.5 2.5-5.5 6-5.5M21 21c0-3.5-2.5-5.5-6-5.5',contact:'M3 6h18v12H3zM3 6l9 7 9-7',space:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.5-6 8-6s8 2 8 6'};
+const TILES=[['home','الرئيسية','تعريف بوصلة ورسالتها'],['about','عن بوصلة','الرؤية والرسالة والمنهجية'],['program','البرنامج','اكتشف، رافق، أثّر'],['camps','المعسكرات','معسكر رافق والبرامج المكثفة'],['stories','قصص الأثر','تجارب المشاركين — قريبًا'],['join','انضم إلينا','التسجيل وطلب المشاركة'],['partner','كن شريكًا','الموجهون والشركاء والداعمون'],['contact','تواصل معنا','قنوات التواصل'],['space','مساحتي','ملفك وأهدافك ومهامك']];
+const tile=t=>`<a class="tile ${t[0]=='space'?'dk':''}" href="#/${t[0]=='space'?'space/profile':t[0]}"><svg viewBox="0 0 24 24"><path d="${IC[t[0]]}"/></svg><b>${t[1]}</b><span>${t[2]}</span></a>`;
+const P={
+home:()=>`<section class="hero"><div class="wrap"><div><h1>اكتشف نفسك،<br>ابنِ قدراتك،<br>اصنع أثرك.</h1><p>بوصلة فضاء تربوي واجتماعي يرافق الشباب من السؤال عن قدراتهم إلى مبادرة حقيقية تخدم مجتمعهم.</p><a class="btn" href="#/join">ابدأ رحلتك</a><a class="btn line" href="#/program">تعرّف على البرنامج</a></div>
+<svg id="cmp" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="#D9A441" stroke-width="2"/><circle cx="100" cy="100" r="78" fill="#1B3A48"/>${H([...Array(24)].map((_,i)=>`<line x1="100" y1="12" x2="100" y2="${i%6?18:25}" stroke="#D9A441" stroke-width="2" transform="rotate(${i*15} 100 100)"/>`))}<g id="nd"><path d="M100 28 L112 100 L100 90 L88 100Z" fill="#D9A441"/><path d="M100 172 L112 100 L100 110 L88 100Z" fill="#9DB0B6"/></g><circle cx="100" cy="100" r="6" fill="#fff"/></svg></div></section>
+<section class="hub"><div class="wrap"><div class="tiles">${TILES.filter(t=>t[0]!="home").map(tile).join("")}</div></div></section><section class="sec"><div class="wrap"><h2>ثلاث محطات، رحلة واحدة</h2><p class="lead">برنامج متكامل يبدأ بفهم الذات وينتهي بأثر ملموس.</p><div class="grid">${H(Object.entries(STAGES).map(([k,v])=>`<div class="card k"><h3>${k}</h3><p class="muted">${v.t}</p></div>`))}</div></div></section>
+<section class="sec alt"><div class="wrap"><h2>جاهز لأول خطوة؟</h2><p class="lead">لا يلزمك أن تعرف وجهتك الآن. يكفي أن تكون مستعدًا لاكتشافها.</p><a class="btn" href="#/join">طلب الانضمام</a></div></section>`,
+about:()=>`<section class="sec"><div class="wrap"><h2>عن بوصلة</h2><p class="lead">مشروع شبابي يجمع التربية وتنمية القدرات والعمل المجتمعي في مكان واحد.</p><div class="grid">${[['الرؤية','جيل شاب واعٍ بذاته، قادر على بناء مستقبله وخدمة مجتمعه.'],['الرسالة','مرافقة الشباب لاكتشاف قدراتهم وتطويرها وتحويلها إلى أثر.'],['المنهجية','تعلّم بالممارسة، ومرافقة فردية، ومشاريع جماعية، وتقييم مستمر.']].map(([a,b])=>`<div class="card k"><h3>${a}</h3><p class="muted">${b}</p></div>`).join('')}</div></div></section>`,
+program:()=>`<section class="sec"><div class="wrap"><h2>البرنامج</h2><p class="lead">اكتشف، رافق، أثّر: ثلاث مراحل تكمّل بعضها.</p><div class="tabs">${Object.keys(STAGES).map(k=>`<button class="${k==stage?'on':''}" onclick="stage='${k}';render()">${k}</button>`).join('')}</div><div class="card k"><h3>${STAGES[stage].t}</h3><ul class="tick" style="margin-top:10px">${STAGES[stage].p.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></section>`,
+camps:()=>`<section class="sec"><div class="wrap"><h2>المعسكرات</h2><p class="lead">برامج مكثفة تضع المشارك في تجربة عملية كاملة.</p><div class="grid"><div class="card k"><h3>معسكر رافق</h3><p class="muted">أسبوع من التكوين والمرافقة وبناء مهارة تطبيقية مع موجّهين متخصصين.</p></div><div class="card"><h3>معسكر المبادرات</h3><p class="muted">فرق صغيرة تحوّل فكرة إلى مبادرة تُعرض على لجنة وشركاء.</p></div></div><p class="note" style="margin-top:18px">تواريخ المعسكرات القادمة تُعلن قريبًا.</p></div></section>`,
+stories:()=>`<section class="sec"><div class="wrap soon"><b>✦</b><h2>قصص الأثر</h2><p class="lead" style="margin:auto">تجارب المشاركين وإنجازاتهم، بموافقتهم، قريبًا.</p></div></section>`,
+join:()=>`<section class="sec"><div class="wrap"><h2>انضم إلينا</h2><p class="lead">أرسل طلبك وسنراجعه ونعلمك بالنتيجة. يمكنك أيضًا متابعة حالة طلبك.</p><form class="f" onsubmit="sendApp(event)"><label>الاسم الكامل<input id="a1" required></label><label>البريد الإلكتروني<input id="a2" type="email" required></label><label>الفئة العمرية<select id="a3"><option>15–17</option><option>18–20</option><option>21–23</option></select></label><label>المجال الذي تريد اكتشافه<select id="a4"><option>تطوير الذات والقيادة</option><option>المهارات الرقمية</option><option>الإعلام والتصميم</option><option>البرمجة والتقنية</option><option>المبادرات المجتمعية</option><option>ما زلت أستكشف</option></select></label><label>ماذا تتمنى أن تحقق؟<textarea id="a5" rows="3"></textarea></label><button class="btn">إرسال الطلب</button></form><div id="ap"></div>
+<h3 style="margin-top:34px">متابعة حالة الطلب</h3><form class="f" style="margin-top:10px" onsubmit="chk(event)"><label>البريد الإلكتروني<input id="c1" type="email" required></label><button class="btn line">تحقق</button></form><div id="cs"></div></div></section>`,
+partner:()=>`<section class="sec"><div class="wrap"><h2>كن شريكًا</h2><p class="lead">موجّه، أو مؤسسة، أو داعم: لكل دور مكان في الرحلة.</p><div class="grid">${[['موجّه','شارك خبرتك في مرافقة شاب أو فريق.'],['شريك','وفّر تدريبًا أو فرصًا أو فضاءً لاحتضان المبادرات.'],['داعم','ساهم في تمويل المعسكرات والمبادرات.']].map(([a,b])=>`<div class="card k"><h3>${a}</h3><p class="muted">${b}</p></div>`).join('')}</div><p class="note" style="margin-top:18px">نموذج طلب الشراكة يُربط بالخادم في المرحلة القادمة.</p></div></section>`,
+contact:()=>`<section class="sec"><div class="wrap"><h2>تواصل معنا</h2><p class="lead">اكتب لنا وسنرد في أقرب وقت.</p><form class="f" onsubmit="event.preventDefault();this.outerHTML='<div class=&quot;note ok&quot;>وصلتنا رسالتك. شكرًا لك.</div>'"><label>الاسم<input required></label><label>البريد الإلكتروني<input type="email" required></label><label>رسالتك<textarea rows="4" required></textarea></label><button class="btn">إرسال</button></form></div></section>`};
+const SV={
+profile:()=>`<h2>ملفي الشخصي</h2><form class="f card" onsubmit="event.preventDefault();toast(this)"><label>الاسم<input value="أحمد بن علي"></label><label>المدينة<input value="الجزائر"></label><label>نبذة عني<textarea rows="3">أحب التصميم وأريد أن أتعلم البرمجة.</textarea></label><button class="btn">حفظ التغييرات</button></form>`,
+passport:()=>`<h2>جواز المشارك الرقمي</h2><div class="pass"><div class="muted" style="color:#9DB0B6">بوصلة · جواز المشارك</div><h3 style="font-size:1.5rem;margin:6px 0">أحمد بن علي</h3><div class="id">BSL-2026-0042</div><div style="margin-top:12px"><span class="chip">اكتشف ✓</span><span class="chip">رافق — جارية</span><span class="chip" style="opacity:.5">أثّر</span></div></div>`,
+goals:()=>`<h2>أهدافي وخطتي الشخصية</h2><div class="card">${S.sp.goals.map((g,i)=>`<div style="margin-bottom:14px"><div class="row" style="border:0;padding:0"><b>${g[0]}</b><span>${g[1]}%</span></div><div class="bar"><i style="width:${g[1]}%"></i></div><button class="btn line sm" style="margin-top:6px" onclick="S.sp.goals[${i}][1]=Math.min(100,S.sp.goals[${i}][1]+10);save();render()">+١٠٪ تقدّم</button></div>`).join('')}</div><form class="f" style="margin-top:14px;grid-template-columns:1fr auto" onsubmit="event.preventDefault();S.sp.goals.push([g1.value,0]);save();render()"><input id="g1" placeholder="هدف جديد" required><button class="btn">أضف الهدف</button></form>`,
+tasks:()=>`<h2>مهامي وتحدياتي</h2><div class="card">${S.sp.tasks.map((t,i)=>`<label class="row" style="display:flex;cursor:pointer"><span style="${t[1]?'text-decoration:line-through;color:#5B6F76':''}">${t[0]}</span><input type="checkbox" ${t[1]?'checked':''} onchange="S.sp.tasks[${i}][1]=this.checked?1:0;save();render()"></label>`).join('')}</div>`,
+career:()=>`<h2>مساري المهني</h2><div class="steps"><div>اكتشاف الميول ✓</div><div class="on">تجربة مجالات</div><div>تخصص</div><div>مشروع حقيقي</div></div><p class="muted" style="margin-top:12px">المجال الحالي: المهارات الرقمية. الخطوة التالية: اختر مجالًا واحدًا لتعمّق فيه.</p>`,
+mentor:()=>`<h2>موجّهي ومواعيد المرافقة</h2><div class="card"><h3>الأستاذة نادية</h3><p class="muted">موجّهة في المهارات الرقمية</p></div><div class="card" style="margin-top:14px"><h3>المواعيد القادمة</h3>${[['الأحد 20 ديسمبر','جلسة متابعة الخطة'],['الأحد 3 يناير','مراجعة المشروع']].map(r=>`<div class="row"><span>${r[0]}</span><span class="muted">${r[1]}</span></div>`).join('')}</div>`,
+projects:()=>`<h2>مشاريعي ومبادراتي</h2><div class="card k"><h3>حملة نظافة الحي</h3><p class="muted">مبادرة جماعية — الحالة: فكرة قيد الدراسة</p></div><p class="note" style="margin-top:14px">لا توجد مشاريع أخرى بعد. ابدأ مشروعك عند وصولك لمرحلة «أثّر».</p>`,
+awards:()=>`<h2>إنجازاتي وشهاداتي</h2><div class="grid">${['أول اختبار ميول','أسبوع كامل من الالتزام'].map(a=>`<div class="card k"><h3>🏅 ${a}</h3></div>`).join('')}</div><p class="note" style="margin-top:14px">الشهادات تظهر هنا عند إنهاء كل مرحلة.</p>`,
+community:()=>`<h2>مجتمع بوصلة</h2><form class="f" style="max-width:none;grid-template-columns:1fr auto" onsubmit="event.preventDefault();S.sp.posts.unshift(['أنا',p1.value]);save();render()"><input id="p1" placeholder="شارك شيئًا مع المجتمع" required><button class="btn">انشر</button></form><div class="card" style="margin-top:14px">${S.sp.posts.map(p=>`<div class="row" style="display:block"><b>${p[0]}</b><div>${p[1]}</div></div>`).join('')}</div>`};
+function toast(f){f.insertAdjacentHTML('beforeend','<div class="note ok">تم الحفظ.</div>')}
+function sendApp(e){e.preventDefault();const a=store.get('bsl_apps',[]);a.unshift({id:Date.now(),name:a1.value,email:a2.value,age:a3.value,interest:a4.value,goal:a5.value,date:new Date().toISOString().slice(0,10),status:'جديد'});store.set('bsl_apps',a);ap.innerHTML='<div class="note ok" style="margin-top:14px">وصلنا طلبك. يمكنك متابعة حالته بالبريد الإلكتروني أدناه.</div>';e.target.reset()}
+function chk(e){e.preventDefault();const r=store.get('bsl_apps',[]).find(x=>x.email==c1.value);cs.innerHTML=r?`<div class="note ok" style="margin-top:12px">حالة طلبك: <b>${r.status}</b></div>`:'<div class="note" style="margin-top:12px">لا يوجد طلب بهذا البريد. تأكد من كتابته كما أرسلته.</div>'}
+function render(){const h=location.hash||'#/home',p=h.split('/');let sp=p[1]=='space';
+ $('#nav').innerHTML=NAV.map(n=>`<a href="#/${n[0]}" class="${p[1]==n[0]?'on':''}">${n[1]}</a>`).join('');
+ $('#menu').innerHTML='<div class="tiles">'+TILES.map(tile).join('')+'</div>';$('#menu').classList.remove('open');
+ if(sp){const k=SV[p[2]]?p[2]:'profile';$('#v').innerHTML=`<div class="wrap space"><aside class="side">${SPACE.map(s=>`<a href="#/space/${s[0]}" class="${s[0]==k?'on':''}">${s[1]}</a>`).join('')}</aside><section>${SV[k]()}</section></div>`}
+ else{let x=(P[p[1]]||P.home)(),m=p[1]&&p[1]!='home'&&p[1]!='stories'&&x.match(/<h2>(.*?)<\/h2>(?:<p class="lead"[^>]*>(.*?)<\/p>)?/);
+  if(m)x=`<section class="ph"><div class="wrap"><h1>${m[1]}</h1><p>${m[2]||''}</p></div></section>`+x.replace(m[0],'');
+  $('#v').innerHTML=x}}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});render();
+addEventListener('pointermove',e=>{const n=$('#nd');if(!n)return;const r=$('#cmp').getBoundingClientRect();n.style.transform=`rotate(${Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))*180/Math.PI}deg)`});
+</script></body></html>
