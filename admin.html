@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة إدارة بوصلة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ===== المتغيرات (الألوان) — غيّرها هنا فتتغير اللوحة كلها ===== */
+:root{--bg:#f3f7f6;--card:#fff;--tx:#0b2b2a;--mut:#5b7c79;--line:#dbe7e5;--pri:#0e9a8d;--pri2:#0a756b;--gold:#b98a1a;--red:#c0392b;--grn:#1e8e5a;--blu:#2c6fbb;--ora:#d9822b}
+/* إعادة ضبط أساسية: مثال: box-sizing يجعل العرض يشمل الحواف */
+*{box-sizing:border-box;margin:0}
+body{font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+/* ===== شاشة الدخول ===== */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lbox{width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:0 10px 40px #0001}
+.lbox h1{font-size:1.4rem;margin-bottom:4px}.lbox p{color:var(--mut);margin-bottom:18px}
+/* ===== الهيكل: شريط علوي + قائمة جانبية + المحتوى ===== */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+header b{font-size:1.1rem}header span{color:var(--mut);font-size:.85rem;margin-inline-end:12px}
+.lay{display:grid;grid-template-columns:210px 1fr;gap:20px;max-width:1300px;margin:auto;padding:20px}
+nav{display:flex;flex-direction:column;gap:6px;position:sticky;top:72px;align-self:start}
+nav button{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border:0;border-radius:12px;background:transparent;text-align:start;cursor:pointer;font-weight:600}
+nav button:hover{background:#0e9a8d14}nav button.on{background:var(--pri);color:#fff}
+nav i{font-style:normal;font-size:.75rem;background:var(--gold);color:#fff;border-radius:99px;padding:0 8px}
+/* ===== مكوّنات عامة: بطاقات، أزرار، حقول، جداول ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.card h3{font-size:1rem;margin-bottom:12px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px}
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi small{color:var(--mut);display:block}.kpi b{font-size:1.8rem;line-height:1.2}
+.btn{border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;background:var(--pri);color:#fff}
+.btn:hover{background:var(--pri2)}.btn.ln{background:transparent;color:var(--tx);border:1px solid var(--line)}
+.btn.rd{background:var(--red)}.btn.gr{background:var(--grn)}.btn.bl{background:var(--blu)}.btn.or{background:var(--ora)}.btn.sm{padding:5px 11px;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:12px}
+input,select,textarea{display:block;width:100%;margin-top:5px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+input[type=checkbox]{display:inline-block;width:auto;margin:0 0 0 8px}
+.row2{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.bar input,.bar select{margin:0;width:auto;flex:1;min-width:130px}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;text-align:start;border-bottom:1px solid var(--line);font-size:.9rem}
+th{color:var(--mut);font-weight:600;font-size:.8rem}tr.cl{cursor:pointer}tr.cl:hover{background:#0e9a8d0d}
+.tw{overflow-x:auto}
+.bd{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:700;color:#fff}
+.s-new{background:var(--blu)}.s-accepted{background:var(--grn)}.s-waitlist{background:var(--ora)}.s-rejected{background:var(--red)}
+.muted{color:var(--mut)}.empty{padding:26px;text-align:center;color:var(--mut)}
+/* أعمدة الإحصائيات الأفقية */
+.bl{display:grid;grid-template-columns:110px 1fr 36px;gap:8px;align-items:center;margin-bottom:7px;font-size:.88rem}
+.bl .tr{height:10px;background:#0e9a8d1f;border-radius:99px;overflow:hidden}.bl .tr i{display:block;height:100%;background:var(--pri);border-radius:99px}
+/* مخطط الأيام (أعمدة عمودية) */
+.days{display:flex;align-items:flex-end;gap:5px;height:120px}
+.days div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:.65rem;color:var(--mut)}
+.days i{display:block;width:100%;background:var(--pri);border-radius:5px 5px 0 0;min-height:2px}
+/* شريط السعة */
+.cap{height:14px;background:#0e9a8d1f;border-radius:99px;overflow:hidden;margin:8px 0}.cap i{display:block;height:100%;background:var(--grn)}
+/* عناصر القوائم (إعلانات/مواعيد/سجل) */
+.it{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.it:last-child{border:0}.it p{color:var(--mut);font-size:.9rem;white-space:pre-wrap}.acts{display:flex;gap:6px;flex-wrap:wrap}
+/* النافذة المنبثقة */
+#modal{position:fixed;inset:0;background:#000a;z-index:50;display:grid;place-items:center;padding:14px}
+.mb{width:min(720px,100%);max-height:92vh;overflow:auto;background:var(--card);border-radius:18px;padding:22px}
+.mb h2{margin-bottom:12px}.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:.92rem;margin-bottom:14px}.kv dt{color:var(--mut)}.kv dd{margin:0;white-space:pre-wrap;word-break:break-word}
+#toast{position:fixed;bottom:18px;inset-inline-start:18px;background:var(--tx);color:#fff;padding:10px 18px;border-radius:12px;z-index:60;opacity:0;transition:.3s;pointer-events:none}#toast.on{opacity:1}
+.err{color:var(--red);margin-top:10px;font-size:.9rem}
+/* هنا يمكنك إضافة المزيد من أنماط CSS... */
+/* ===== الهاتف: القائمة تنتقل إلى الأسفل ===== */
+@media(max-width:800px){.lay{grid-template-columns:1fr;padding:12px 12px 80px}nav{position:fixed;bottom:0;inset-inline:0;top:auto;flex-direction:row;overflow-x:auto;background:var(--card);border-top:1px solid var(--line);padding:6px;z-index:30;gap:2px}nav button{flex:1;flex-direction:column;gap:0;font-size:.72rem;padding:6px 8px;white-space:nowrap}.row2{grid-template-columns:1fr}.kv{grid-template-columns:1fr}.bl{grid-template-columns:90px 1fr 30px}header span{display:none}}
+</style>
+</head>
+<body>
+
+<!-- ===== شاشة تسجيل الدخول ===== -->
+<div id="login">
+  <form class="lbox" id="lf">
+    <h1>لوحة إدارة بوصلة</h1><p>دخول المسؤولين فقط</p>
+    <label>البريد الإلكتروني<input id="em" type="email" required autocomplete="username"></label>
+    <label>كلمة المرور<input id="pw" type="password" required autocomplete="current-password"></label>
+    <button class="btn" style="width:100%">دخول</button>
+    <div class="err" id="le"></div>
+  </form>
+</div>
+
+<!-- ===== اللوحة (مخفية حتى يتم الدخول) ===== -->
+<div id="shell" hidden>
+  <header><b>بوصلة · الإدارة</b><div><span id="who"></span><button class="btn ln sm" id="out">خروج</button></div></header>
+  <div class="lay"><nav id="nav"></nav><main id="view"></main></div>
+</div>
+<div id="modal" hidden></div>
+<div id="toast"></div>
+
+<script type="module">
+// ============================================================
+// 1) الاستيراد والإعداد
+// ============================================================
+// نستورد دوال Firebase من الإنترنت (مثال: getAuth لتسجيل الدخول، getFirestore لقاعدة البيانات)
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, serverTimestamp, Timestamp, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// إعدادات المشروع (من Firebase Console)
+const cfg = { apiKey:"AIzaSyAMxNB49SwMWhG7N6LIOG2rDBMn3Pj2R7M", authDomain:"boussole-3f410.firebaseapp.com", projectId:"boussole-3f410", storageBucket:"boussole-3f410.firebasestorage.app", messagingSenderId:"1020275129488", appId:"1:1020275129488:web:b1a36b8d773e1246d5ec15" };
+// المعرّف الوحيد المسموح له بالإدارة (يجب أن يطابق UID في قواعد Firestore)
+const ADMIN_UID = "PhDVCEEVYUdfSCvZY0tNroowISw2";
+const app = initializeApp(cfg), auth = getAuth(app), db = getFirestore(app);
+
+// ============================================================
+// 2) أدوات مساعدة
+// ============================================================
+const $ = s => document.querySelector(s);
+// esc: تعقيم أي نص قبل وضعه في الصفحة (حماية من حقن الأكواد في بيانات المتقدمين). مثال: esc('<b>') => '&lt;b&gt;'
+const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// تحويل Timestamp أو نص إلى Date
+const toD = t => t && t.toDate ? t.toDate() : (t ? new Date(t) : null);
+const fmtD = t => { const d = toD(t); return d ? d.toLocaleDateString('ar-DZ',{day:'numeric',month:'short',year:'numeric'}) : '—'; };
+const fmtDT = t => { const d = toD(t); return d ? d.toLocaleString('ar-DZ',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '—'; };
+// قيمة حقل datetime-local من Date (لتعبئة نموذج التعديل)
+const locIn = d => d ? new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16) : '';
+let tm; const toast = m => { const e=$('#toast'); e.textContent=m; e.classList.add('on'); clearTimeout(tm); tm=setTimeout(()=>e.classList.remove('on'),2600); };
+// دالة التطبيع والتشفير: يجب أن تطابق الموجودة في boussole-site.html تمامًا
+const norm = v => { v=String(v||'').trim(); if(v.includes('@')) return 'e:'+v.toLowerCase(); let d=v.replace(/\D/g,''); if(d.startsWith('00213')) d='0'+d.slice(5); else if(d.startsWith('213')) d='0'+d.slice(3); return 'p:'+d; };
+const hash = async v => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(norm(v))))].map(b=>b.toString(16).padStart(2,'0')).join('');
+
+// الحالات: الرمز المخزَّن => النص العربي
+const ST = { new:'جديد', accepted:'مقبول', waitlist:'قائمة انتظار', rejected:'مرفوض' };
+// تسميات حقول الطلب في نافذة التفاصيل (الترتيب هو ترتيب العرض)
+const LB = { name:'الاسم', birth:'تاريخ الميلاد', age:'العمر', wilaya:'الولاية', baladiya:'البلدية', phone:'الهاتف', email:'البريد', situation:'الوضع الحالي', interests:'المجالات', why:'سبب الانضمام', challenge:'أكبر تحدٍّ', skill:'المهارة المرغوبة', goal:'الهدف', net:'يتوفر إنترنت', remote:'يشارك عن بُعد', onsite:'يحضر حضوريًا', hours:'الوقت الأسبوعي', device:'الجهاز', c1:'يلتزم بالمهام', c2:'يعمل ضمن فريق', c3:'موافق على التواصل', lang:'لغة الواجهة', date:'تاريخ الإرسال' };
+const EVT = { camp:'معسكر', meet:'لقاء', deadline:'موعد نهائي', notice:'إعلان رسمي', other:'أخرى' };
+const MODE = { onsite:'حضوري', remote:'عن بُعد', hybrid:'هجين' };
+
+// ============================================================
+// 3) الحالة العامة (البيانات القادمة من Firestore لحظيًا)
+// ============================================================
+const S = { apps:[], ann:[], ev:[], log:[], set:{ interestOpen:true, capacity:20, deadline:'', fee:'' }, tab:'stats', f:{ q:'', st:'', wil:'', sort:'new' }, me:null };
+let unsubs = [];
+
+// سجل النشاط: يكتب سطرًا في مجموعة log (مثال: logAct('قبول طلب: أحمد'))
+const logAct = text => addDoc(collection(db,'log'), { text, at:serverTimestamp(), by:S.me?.email||'' }).catch(()=>{});
+
+// ============================================================
+// 4) تسجيل الدخول والخروج
+// ============================================================
+$('#lf').onsubmit = async e => {
+  e.preventDefault(); $('#le').textContent = '';
+  try { await signInWithEmailAndPassword(auth, $('#em').value.trim(), $('#pw').value); }
+  catch(err) { $('#le').textContent = 'بيانات الدخول غير صحيحة.'; }
+};
+$('#out').onclick = () => signOut(auth);
+// مراقبة حالة الدخول: عند الدخول نتحقق من الـ UID ثم نبدأ الاستماع للبيانات
+onAuthStateChanged(auth, u => {
+  unsubs.forEach(f => f()); unsubs = [];
+  if (u && u.uid === ADMIN_UID) { S.me = u; $('#login').hidden = true; $('#shell').hidden = false; $('#who').textContent = u.email; listen(); show(S.tab); }
+  else { if (u) { signOut(auth); $('#le').textContent = 'هذا الحساب ليس مسؤولًا.'; } S.me = null; $('#login').hidden = false; $('#shell').hidden = true; }
+});
+
+// ============================================================
+// 5) الاستماع اللحظي للبيانات (أي تغيير يظهر فورًا دون تحديث الصفحة)
+// ============================================================
+function listen() {
+  const er = e => toast('خطأ في القراءة: ' + (e.code||e.message));
+  const L = (name, q, key, map) => unsubs.push(onSnapshot(q, s => { S[key] = s.docs.map(d => ({ id:d.id, ...d.data() })); paint(); }, er));
+  L('applications', query(collection(db,'applications'), orderBy('createdAt','desc')), 'apps');
+  L('announcements', query(collection(db,'announcements'), orderBy('createdAt','desc')), 'ann');
+  L('events', query(collection(db,'events'), orderBy('start','asc')), 'ev');
+  L('log', query(collection(db,'log'), orderBy('at','desc'), limit(100)), 'log');
+  unsubs.push(onSnapshot(doc(db,'settings','main'), s => { if (s.exists()) S.set = { ...S.set, ...s.data() }; paint(); }, er));
+}
+
+// ============================================================
+// 6) التنقل بين الأقسام
+// ============================================================
+const TABS = [['stats','الإحصائيات'],['apps','الطلبات'],['ann','الإعلانات'],['ev','الجدول الزمني'],['set','الإعدادات'],['log','السجل']];
+function show(t) {
+  S.tab = t;
+  $('#nav').innerHTML = TABS.map(([k,n]) => `<button data-tab="${k}" class="${k===t?'on':''}">${n}${k==='apps'&&cnt('new')?`<i>${cnt('new')}</i>`:''}</button>`).join('');
+  const v = $('#view');
+  if (t==='stats') v.innerHTML = '<div id="sv"></div>';
+  if (t==='apps') v.innerHTML = tplApps();
+  if (t==='ann') v.innerHTML = tplAnn();
+  if (t==='ev') v.innerHTML = tplEv();
+  if (t==='set') v.innerHTML = tplSet();
+  if (t==='log') v.innerHTML = '<div class="card"><h3>آخر 100 عملية</h3><div id="lg"></div></div>';
+  paint(); scrollTo(0,0);
+}
+const cnt = st => S.apps.filter(a => (a.status||'new')===st).length;
+// paint: تحدّث الأجزاء المتغيرة فقط (حتى لا تضيع بياناتك أثناء الكتابة في النماذج)
+function paint() {
+  const nb = $('#nav button[data-tab=apps]'); if (nb) nb.innerHTML = 'الطلبات' + (cnt('new') ? `<i>${cnt('new')}</i>` : '');
+  if (S.tab==='stats') $('#sv').innerHTML = tplStats();
+  if (S.tab==='apps') { fillWil(); $('#list').innerHTML = tplList(); }
+  if (S.tab==='ann') $('#alist').innerHTML = tplAnnList();
+  if (S.tab==='ev') $('#elist').innerHTML = tplEvList();
+  if (S.tab==='log') $('#lg').innerHTML = S.log.map(l => `<div class="it"><span>${esc(l.text)}</span><span class="muted">${fmtDT(l.at)} · ${esc(l.by)}</span></div>`).join('') || '<div class="empty">لا عمليات بعد</div>';
+}
+
+// ============================================================
+// 7) قسم الإحصائيات
+// ============================================================
+// حساب العمر من تاريخ الميلاد
+const ageOf = a => { if (a.age !== undefined && a.age !== '') return +a.age; const d = new Date(a.birth); if (isNaN(d)) return null; const n = new Date(); let y = n.getFullYear()-d.getFullYear(); if (n < new Date(n.getFullYear(), d.getMonth(), d.getDate())) y--; return y; };
+// عدّاد: يحوّل قائمة إلى {قيمة: عدد} مرتبة تنازليًا
+const tally = (arr) => { const m = {}; arr.forEach(x => { x = String(x||'').trim(); if (x) m[x] = (m[x]||0)+1; }); return Object.entries(m).sort((a,b) => b[1]-a[1]); };
+// bars: يرسم أعمدة أفقية (مثال: bars([['الجزائر',5]]))
+const bars = (rows, max=8) => { rows = rows.slice(0,max); const m = Math.max(1, ...rows.map(r => r[1])); return rows.length ? rows.map(([k,n]) => `<div class="bl"><span>${esc(k)}</span><div class="tr"><i style="width:${n/m*100}%"></i></div><b>${n}</b></div>`).join('') : '<div class="empty">لا بيانات</div>'; };
+function tplStats() {
+  const A = S.apps, cap = +S.set.capacity || 0, acc = cnt('accepted'), left = Math.max(0, cap-acc);
+  // آخر 14 يومًا
+  const days = []; for (let i=13;i>=0;i--) { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-i); days.push(d); }
+  const per = days.map(d => A.filter(a => { const c = toD(a.createdAt); return c && c.toDateString() === d.toDateString(); }).length), mx = Math.max(1,...per);
+  const ages = A.map(ageOf).filter(x => x!==null), g = (lo,hi) => ages.filter(x => x>=lo && x<=hi).length;
+  const up = S.ev.filter(e => toD(e.start) >= new Date()).slice(0,3);
+  const dl = S.set.deadline ? Math.ceil((new Date(S.set.deadline)-new Date())/864e5) : null;
+  return `
+  <div class="grid">
+    <div class="kpi"><small>كل الطلبات</small><b>${A.length}</b></div>
+    <div class="kpi"><small>جديدة</small><b style="color:var(--blu)">${cnt('new')}</b></div>
+    <div class="kpi"><small>مقبولة</small><b style="color:var(--grn)">${acc}</b></div>
+    <div class="kpi"><small>قائمة انتظار</small><b style="color:var(--ora)">${cnt('waitlist')}</b></div>
+    <div class="kpi"><small>مرفوضة</small><b style="color:var(--red)">${cnt('rejected')}</b></div>
+    <div class="kpi"><small>دون 18 سنة</small><b>${ages.filter(x=>x<18).length}</b></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>المقاعد (${acc} من ${cap})</h3><div class="cap"><i style="width:${cap?Math.min(100,acc/cap*100):0}%"></i></div><p class="muted">المتبقي: <b>${left}</b> مقعدًا${acc>cap?' — تجاوزت السعة!':''}</p>
+      <p class="muted" style="margin-top:6px">الاستقبال: <b>${S.set.interestOpen===false?'مغلق':'مفتوح'}</b>${dl!==null?` · الموعد النهائي بعد <b>${dl}</b> يومًا`:''}</p></div>
+    <div class="card"><h3>المواعيد القادمة</h3>${up.length?up.map(e=>`<div class="it"><span><b>${esc(e.title)}</b></span><span class="muted">${fmtDT(e.start)}</span></div>`).join(''):'<div class="empty">لا مواعيد قادمة</div>'}</div>
+  </div>
+  <div class="card"><h3>الطلبات خلال آخر 14 يومًا</h3><div class="days">${per.map((n,i)=>`<div title="${days[i].toLocaleDateString('ar-DZ')}"><span>${n||''}</span><i style="height:${n/mx*85}%"></i><span>${days[i].getDate()}</span></div>`).join('')}</div></div>
+  <div class="grid2">
+    <div class="card"><h3>حسب الولاية</h3>${bars(tally(A.map(a=>a.wilaya)),10)}</div>
+    <div class="card"><h3>حسب المجال</h3>${bars(tally(A.flatMap(a=>String(a.interests||'').split('،'))),10)}</div>
+    <div class="card"><h3>الفئة العمرية</h3>${bars([['أقل من 18',ages.filter(x=>x<18).length],['18 – 24',g(18,24)],['25 – 30',g(25,30)],['31 فأكثر',ages.filter(x=>x>30).length]].filter(r=>r[1]))}</div>
+    <div class="card"><h3>الوضع الحالي</h3>${bars(tally(A.map(a=>a.situation)))}</div>
+    <div class="card"><h3>نمط المشاركة</h3>${bars([['حضوري',A.filter(a=>a.onsite==='yes').length],['عن بُعد',A.filter(a=>a.remote==='yes').length],['لديه إنترنت',A.filter(a=>a.net==='yes').length]])}</div>
+    <div class="card"><h3>الجهاز</h3>${bars(tally(A.map(a=>a.device)))}</div>
+  </div>
+  <!-- هنا يمكنك إضافة المزيد من بطاقات الإحصائيات... -->`;
+}
+
+// ============================================================
+// 8) قسم الطلبات (قبول الملفات)
+// ============================================================
+function tplApps() {
+  return `<div class="card"><div class="bar">
+    <input id="fq" placeholder="بحث بالاسم أو الهاتف أو البريد أو الولاية" value="${esc(S.f.q)}">
+    <select id="fs"><option value="">كل الحالات</option>${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${S.f.st===k?'selected':''}>${v}</option>`).join('')}</select>
+    <select id="fw"><option value="">كل الولايات</option></select>
+    <select id="fo"><option value="new">الأحدث أولًا</option><option value="old" ${S.f.sort==='old'?'selected':''}>الأقدم أولًا</option><option value="name" ${S.f.sort==='name'?'selected':''}>الاسم</option></select>
+    <button class="btn ln" id="csv">تصدير CSV</button></div>
+    <div id="list"></div></div>`;
+}
+// تعبئة قائمة الولايات من البيانات الفعلية
+function fillWil() { const s = $('#fw'); if (!s) return; const w = tally(S.apps.map(a => a.wilaya)).map(x => x[0]); s.innerHTML = '<option value="">كل الولايات</option>' + w.map(x => `<option ${S.f.wil===x?'selected':''}>${esc(x)}</option>`).join(''); }
+// التصفية والترتيب
+const filtered = () => {
+  const q = S.f.q.trim().toLowerCase();
+  let r = S.apps.filter(a => (!S.f.st || (a.status||'new')===S.f.st) && (!S.f.wil || String(a.wilaya||'').trim()===S.f.wil) && (!q || [a.name,a.phone,a.email,a.wilaya,a.baladiya].join(' ').toLowerCase().includes(q)));
+  if (S.f.sort==='old') r = [...r].reverse(); if (S.f.sort==='name') r = [...r].sort((a,b) => String(a.name).localeCompare(String(b.name),'ar'));
+  return r;
+};
+function tplList() {
+  const r = filtered(); if (!r.length) return '<div class="empty">لا توجد طلبات مطابقة</div>';
+  return `<div class="muted" style="margin-bottom:8px">${r.length} طلب</div><div class="tw"><table><tr><th>الاسم</th><th>الولاية</th><th>العمر</th><th>الهاتف</th><th>المجالات</th><th>التاريخ</th><th>الحالة</th></tr>${r.map(a => `<tr class="cl" data-app="${a.id}"><td><b>${esc(a.name)}</b></td><td>${esc(a.wilaya)}</td><td>${ageOf(a)??'—'}</td><td>${esc(a.phone)}</td><td>${esc(String(a.interests||'').slice(0,40))}</td><td>${fmtD(a.createdAt)}</td><td><span class="bd s-${a.status||'new'}">${ST[a.status||'new']}</span></td></tr>`).join('')}</table></div>`;
+}
+// نافذة تفاصيل الطلب مع أزرار القرار
+function openApp(id) {
+  const a = S.apps.find(x => x.id===id); if (!a) return;
+  const val = (k,v) => (v==='yes'?'نعم':v==='no'?'لا':esc(v));
+  const ph = String(a.phone||'').replace(/\D/g,''), wa = ph.startsWith('0') ? '213'+ph.slice(1) : ph;
+  $('#modal').hidden = false;
+  $('#modal').innerHTML = `<div class="mb"><h2>${esc(a.name)} <span class="bd s-${a.status||'new'}">${ST[a.status||'new']}</span></h2>
+    <dl class="kv">${Object.keys(LB).filter(k => a[k]!==undefined && a[k]!=='').map(k => `<dt>${LB[k]}</dt><dd>${val(k,a[k])}</dd>`).join('')}</dl>
+    <div class="acts" style="margin-bottom:14px">${a.phone?`<a class="btn ln sm" href="tel:${esc(a.phone)}">اتصال</a><a class="btn ln sm" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>`:''}${a.email?`<a class="btn ln sm" href="mailto:${esc(a.email)}">بريد</a>`:''}</div>
+    <label>ملاحظة داخلية (لا تظهر للمتقدم)<textarea id="nt" rows="3">${esc(a.note||'')}</textarea></label>
+    <div class="acts"><button class="btn gr" data-set="accepted">قبول</button><button class="btn or" data-set="waitlist">قائمة انتظار</button><button class="btn rd" data-set="rejected">رفض</button><button class="btn ln" data-set="new">إرجاع لجديد</button><button class="btn ln" data-set="__note">حفظ الملاحظة</button><button class="btn ln" data-del="${a.id}" style="color:var(--red)">حذف</button><button class="btn ln" data-close>إغلاق</button></div></div>`;
+  $('#modal').dataset.id = id;
+}
+// تغيير حالة الطلب + مزامنة مستند التتبع العام + تسجيل العملية
+async function setStatus(id, st) {
+  const a = S.apps.find(x => x.id===id); if (!a) return;
+  const note = $('#nt') ? $('#nt').value : (a.note||'');
+  if (st === '__note') { await updateDoc(doc(db,'applications',id), { note, updatedAt:serverTimestamp() }); toast('تم حفظ الملاحظة'); return; }
+  // تنبيه عند تجاوز السعة
+  if (st==='accepted' && (a.status||'new')!=='accepted' && cnt('accepted') >= (+S.set.capacity||0) && !confirm('السعة مكتملة. هل تريد القبول رغم ذلك؟')) return;
+  await updateDoc(doc(db,'applications',id), { status:st, note, updatedAt:serverTimestamp() });
+  for (const v of [a.phone, a.email].filter(Boolean)) { try { await setDoc(doc(db,'statuses', await hash(v)), { status:st, updatedAt:serverTimestamp() }); } catch(e) {} }
+  logAct(`${ST[st]}: ${a.name}`); toast('تم: ' + ST[st]); closeM();
+}
+const closeM = () => { $('#modal').hidden = true; $('#modal').innerHTML = ''; };
+// تصدير CSV (يفتح في Excel بالعربية بفضل BOM)
+function exportCSV(rows, name) {
+  const keys = ['name','birth','age','wilaya','baladiya','phone','email','situation','interests','why','challenge','skill','goal','net','remote','onsite','hours','device','status','note','date'];
+  const q = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
+  const csv = '\ufeff' + [keys.join(','), ...rows.map(a => keys.map(k => q(k==='status' ? ST[a.status||'new'] : a[k])).join(','))].join('\n');
+  const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); l.download = name; l.click();
+}
+
+// ============================================================
+// 9) قسم الإعلانات
+// ============================================================
+function tplAnn() {
+  return `<div class="card"><h3>إعلان جديد / تعديل</h3><form id="af"><input type="hidden" id="aid">
+    <label>العنوان<input id="at" required maxlength="120"></label>
+    <label>النص<textarea id="ab" rows="3" required maxlength="800"></textarea></label>
+    <div class="row2"><label>النوع<select id="ak"><option value="normal">عادي</option><option value="important">مهم</option></select></label><label>ينتهي في (اختياري)<input id="ax" type="date"></label></div>
+    <label><input id="ap" type="checkbox">تثبيت في الأعلى</label><label><input id="au" type="checkbox" checked>منشور (ظاهر في الموقع)</label>
+    <button class="btn">حفظ</button> <button type="button" class="btn ln" id="ac">إلغاء</button></form></div>
+    <div class="card"><h3>الإعلانات</h3><div id="alist"></div></div>
+    <!-- هنا يمكنك إضافة المزيد من حقول الإعلان... -->`;
+}
+const tplAnnList = () => S.ann.map(a => `<div class="it"><div><b>${a.pinned?'📌 ':''}${esc(a.title)}</b> <span class="bd ${a.published?'s-accepted':'s-rejected'}">${a.published?'منشور':'مخفي'}</span>${a.kind==='important'?' <span class="bd s-waitlist">مهم</span>':''}<p>${esc(a.body)}</p><small class="muted">${fmtD(a.createdAt)}${a.expires?' · ينتهي '+fmtD(a.expires):''}</small></div>
+  <div class="acts"><button class="btn ln sm" data-aedit="${a.id}">تعديل</button><button class="btn ln sm" data-atog="${a.id}">${a.published?'إخفاء':'نشر'}</button><button class="btn ln sm" style="color:var(--red)" data-adel="${a.id}">حذف</button></div></div>`).join('') || '<div class="empty">لا إعلانات</div>';
+
+// ============================================================
+// 10) قسم الجدول الزمني (إدارة الوقت)
+// ============================================================
+function tplEv() {
+  return `<div class="card"><h3>موعد جديد / تعديل</h3><form id="ef"><input type="hidden" id="eid">
+    <label>العنوان<input id="et" required maxlength="120"></label>
+    <div class="row2"><label>النوع<select id="ek">${Object.entries(EVT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label><label>الطريقة<select id="em2">${Object.entries(MODE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div>
+    <div class="row2"><label>البداية<input id="es" type="datetime-local" required></label><label>النهاية (اختياري)<input id="ee" type="datetime-local"></label></div>
+    <label>المكان أو الرابط<input id="ep" maxlength="160"></label>
+    <label>وصف<textarea id="ed" rows="2" maxlength="500"></textarea></label>
+    <label><input id="epub" type="checkbox" checked>ظاهر للزوار في الموقع</label>
+    <button class="btn">حفظ</button> <button type="button" class="btn ln" id="ec">إلغاء</button></form></div>
+    <div class="card"><h3>المواعيد</h3><div id="elist"></div></div>
+    <!-- هنا يمكنك إضافة المزيد (مثل تقويم شهري)... -->`;
+}
+function tplEvList() {
+  const now = new Date(), up = S.ev.filter(e => toD(e.start) >= now), past = S.ev.filter(e => toD(e.start) < now).reverse();
+  const row = (e, p) => { const d = Math.ceil((toD(e.start)-now)/864e5); return `<div class="it" style="${p?'opacity:.6':''}"><div><b>${esc(e.title)}</b> <span class="bd s-new">${EVT[e.type]||''}</span> <span class="bd ${e.public?'s-accepted':'s-rejected'}">${e.public?'عام':'داخلي'}</span><p>${fmtDT(e.start)}${e.end?' ← '+fmtDT(e.end):''} · ${MODE[e.mode]||''}${e.place?' · '+esc(e.place):''}${!p?` · <b>بعد ${d} يومًا</b>`:''}</p>${e.desc?`<p>${esc(e.desc)}</p>`:''}</div><div class="acts"><button class="btn ln sm" data-eedit="${e.id}">تعديل</button><button class="btn ln sm" style="color:var(--red)" data-edel="${e.id}">حذف</button></div></div>`; };
+  return (up.length ? up.map(e=>row(e,0)).join('') : '<div class="empty">لا مواعيد قادمة</div>') + (past.length ? `<details style="margin-top:12px"><summary class="muted">مواعيد سابقة (${past.length})</summary>${past.map(e=>row(e,1)).join('')}</details>` : '');
+}
+
+// ============================================================
+// 11) قسم الإعدادات
+// ============================================================
+function tplSet() {
+  const s = S.set;
+  return `<div class="card"><h3>إعدادات المنصة</h3><form id="sf">
+    <label><input id="so" type="checkbox" ${s.interestOpen!==false?'checked':''}>استقبال طلبات الاهتمام مفتوح</label>
+    <div class="row2"><label>السعة (عدد المقاعد)<input id="sc" type="number" min="0" value="${esc(s.capacity)}"></label><label>الموعد النهائي للتسجيل<input id="sd" type="date" value="${esc(s.deadline||'')}"></label></div>
+    <label>ملاحظة الرسوم (للاستخدام الداخلي)<input id="sfee" value="${esc(s.fee||'')}" maxlength="200"></label>
+    <button class="btn">حفظ الإعدادات</button></form></div>
+    <div class="card"><h3>أدوات</h3><div class="acts"><button class="btn ln" id="bk">نسخة احتياطية (JSON)</button><button class="btn ln" id="rs">إعادة مزامنة حالات التتبع</button></div>
+    <p class="muted" style="margin-top:10px">المزامنة تعيد كتابة حالة كل طلب في صفحة «تتبّع الطلب» العامة، وتفيد إن لوحظ اختلاف.</p></div>
+    <!-- هنا يمكنك إضافة المزيد من الإعدادات... -->`;
+}
+
+// ============================================================
+// 12) معالجة الأحداث (تفويض الأحداث: مستمع واحد لكل النقرات)
+// ============================================================
+document.addEventListener('click', async e => {
+  const t = e.target, q = s => t.closest(s);
+  try {
+    if (q('[data-tab]')) return show(q('[data-tab]').dataset.tab);
+    if (q('[data-app]')) return openApp(q('[data-app]').dataset.app);
+    if (q('[data-close]') || t.id==='modal') return closeM();
+    if (q('[data-set]')) return setStatus($('#modal').dataset.id, q('[data-set]').dataset.set);
+    if (q('[data-del]')) { if (confirm('حذف الطلب نهائيًا؟')) { const a = S.apps.find(x=>x.id===q('[data-del]').dataset.del); await deleteDoc(doc(db,'applications',a.id)); logAct('حذف طلب: '+a.name); closeM(); toast('تم الحذف'); } return; }
+    if (t.id==='csv') return exportCSV(filtered(), 'applications.csv');
+    // إعلانات
+    if (q('[data-aedit]')) { const a = S.ann.find(x=>x.id===q('[data-aedit]').dataset.aedit); $('#aid').value=a.id; $('#at').value=a.title; $('#ab').value=a.body; $('#ak').value=a.kind||'normal'; $('#ap').checked=!!a.pinned; $('#au').checked=!!a.published; $('#ax').value=a.expires?locIn(toD(a.expires)).slice(0,10):''; return scrollTo(0,0); }
+    if (q('[data-atog]')) { const a = S.ann.find(x=>x.id===q('[data-atog]').dataset.atog); await updateDoc(doc(db,'announcements',a.id),{published:!a.published}); logAct((a.published?'إخفاء':'نشر')+' إعلان: '+a.title); return; }
+    if (q('[data-adel]')) { const a = S.ann.find(x=>x.id===q('[data-adel]').dataset.adel); if (confirm('حذف الإعلان؟')) { await deleteDoc(doc(db,'announcements',a.id)); logAct('حذف إعلان: '+a.title); } return; }
+    if (t.id==='ac') return $('#af').reset() || ($('#aid').value='');
+    // مواعيد
+    if (q('[data-eedit]')) { const v = S.ev.find(x=>x.id===q('[data-eedit]').dataset.eedit); $('#eid').value=v.id; $('#et').value=v.title; $('#ek').value=v.type||'other'; $('#em2').value=v.mode||'onsite'; $('#es').value=locIn(toD(v.start)); $('#ee').value=locIn(toD(v.end)); $('#ep').value=v.place||''; $('#ed').value=v.desc||''; $('#epub').checked=!!v.public; return scrollTo(0,0); }
+    if (q('[data-edel]')) { const v = S.ev.find(x=>x.id===q('[data-edel]').dataset.edel); if (confirm('حذف الموعد؟')) { await deleteDoc(doc(db,'events',v.id)); logAct('حذف موعد: '+v.title); } return; }
+    if (t.id==='ec') return $('#ef').reset() || ($('#eid').value='');
+    // أدوات
+    if (t.id==='bk') { const l=document.createElement('a'); l.href=URL.createObjectURL(new Blob([JSON.stringify({apps:S.apps,ann:S.ann,ev:S.ev,set:S.set},null,1)],{type:'application/json'})); l.download='boussole-backup-'+new Date().toISOString().slice(0,10)+'.json'; l.click(); return; }
+    if (t.id==='rs') { let n=0; for (const a of S.apps) for (const v of [a.phone,a.email].filter(Boolean)) { await setDoc(doc(db,'statuses',await hash(v)),{status:a.status||'new',updatedAt:serverTimestamp()}); n++; } logAct('مزامنة حالات التتبع'); return toast('تمت مزامنة '+n+' مفتاحًا'); }
+  } catch (err) { toast('تعذّرت العملية: ' + (err.code||err.message)); }
+});
+// عناصر التصفية
+document.addEventListener('input', e => { if (e.target.id==='fq') { S.f.q = e.target.value; $('#list').innerHTML = tplList(); } });
+document.addEventListener('change', e => { const m = {fs:'st',fw:'wil',fo:'sort'}[e.target.id]; if (m) { S.f[m] = e.target.value; $('#list').innerHTML = tplList(); } });
+// حفظ النماذج
+document.addEventListener('submit', async e => {
+  e.preventDefault(); const id = e.target.id;
+  try {
+    if (id==='af') { // إعلان
+      const d = { title:$('#at').value.trim(), body:$('#ab').value.trim(), kind:$('#ak').value, pinned:$('#ap').checked, published:$('#au').checked, expires:$('#ax').value ? Timestamp.fromDate(new Date($('#ax').value+'T23:59:59')) : null };
+      if ($('#aid').value) await updateDoc(doc(db,'announcements',$('#aid').value), d); else await addDoc(collection(db,'announcements'), { ...d, createdAt:serverTimestamp() });
+      logAct('حفظ إعلان: '+d.title); e.target.reset(); $('#aid').value=''; toast('تم حفظ الإعلان');
+    }
+    if (id==='ef') { // موعد
+      const d = { title:$('#et').value.trim(), type:$('#ek').value, mode:$('#em2').value, start:Timestamp.fromDate(new Date($('#es').value)), end:$('#ee').value?Timestamp.fromDate(new Date($('#ee').value)):null, place:$('#ep').value.trim(), desc:$('#ed').value.trim(), public:$('#epub').checked };
+      if ($('#eid').value) await updateDoc(doc(db,'events',$('#eid').value), d); else await addDoc(collection(db,'events'), d);
+      logAct('حفظ موعد: '+d.title); e.target.reset(); $('#eid').value=''; toast('تم حفظ الموعد');
+    }
+    if (id==='sf') { // إعدادات
+      const d = { interestOpen:$('#so').checked, capacity:+$('#sc').value||0, deadline:$('#sd').value, fee:$('#sfee').value.trim() };
+      await setDoc(doc(db,'settings','main'), d, { merge:true }); logAct('تحديث الإعدادات'); toast('تم حفظ الإعدادات');
+    }
+  } catch (err) { toast('تعذّر الحفظ: ' + (err.code||err.message)); }
+});
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeM(); });
+</script>
+</body>
+</html>
