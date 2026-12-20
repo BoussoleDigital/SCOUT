@@ -134,7 +134,7 @@ const MODE = { onsite:'حضوري', remote:'عن بُعد', hybrid:'هجين' };
 // ============================================================
 // 3) الحالة العامة (البيانات القادمة من Firestore لحظيًا)
 // ============================================================
-const S = { apps:[], ann:[], ev:[], log:[], set:{ interestOpen:true, capacity:20, deadline:'', fee:'' }, tab:'stats', f:{ q:'', st:'', wil:'', sort:'new' }, me:null };
+const S = { apps:[], ann:[], ev:[], log:[], com:[], set:{ interestOpen:true, capacity:20, deadline:'', fee:'' }, tab:'stats', f:{ q:'', st:'', wil:'', sort:'new' }, me:null };
 let unsubs = [];
 
 // سجل النشاط: يكتب سطرًا في مجموعة log (مثال: logAct('قبول طلب: أحمد'))
@@ -166,13 +166,14 @@ function listen() {
   L('announcements', query(collection(db,'announcements'), orderBy('createdAt','desc')), 'ann');
   L('events', query(collection(db,'events'), orderBy('start','asc')), 'ev');
   L('log', query(collection(db,'log'), orderBy('at','desc'), limit(100)), 'log');
+  L('community', query(collection(db,'community'), orderBy('createdAt','desc'), limit(100)), 'com');
   unsubs.push(onSnapshot(doc(db,'settings','main'), s => { if (s.exists()) S.set = { ...S.set, ...s.data() }; paint(); }, er));
 }
 
 // ============================================================
 // 6) التنقل بين الأقسام
 // ============================================================
-const TABS = [['stats','الإحصائيات'],['apps','الطلبات'],['ann','الإعلانات'],['ev','الجدول الزمني'],['set','الإعدادات'],['log','السجل']];
+const TABS = [['stats','الإحصائيات'],['apps','الطلبات'],['ann','الإعلانات'],['ev','الجدول الزمني'],['com','المجتمع'],['set','الإعدادات'],['log','السجل']];
 function show(t) {
   S.tab = t;
   $('#nav').innerHTML = TABS.map(([k,n]) => `<button data-tab="${k}" class="${k===t?'on':''}">${n}${k==='apps'&&cnt('new')?`<i>${cnt('new')}</i>`:''}</button>`).join('');
@@ -181,6 +182,7 @@ function show(t) {
   if (t==='apps') v.innerHTML = tplApps();
   if (t==='ann') v.innerHTML = tplAnn();
   if (t==='ev') v.innerHTML = tplEv();
+  if (t==='com') v.innerHTML = '<div class="card"><h3>منشورات مجتمع الأعضاء (آخر 100) — للإشراف والحذف</h3><div id="cm"></div></div>';
   if (t==='set') v.innerHTML = tplSet();
   if (t==='log') v.innerHTML = '<div class="card"><h3>آخر 100 عملية</h3><div id="lg"></div></div>';
   paint(); scrollTo(0,0);
@@ -193,6 +195,7 @@ function paint() {
   if (S.tab==='apps') { fillWil(); $('#list').innerHTML = tplList(); }
   if (S.tab==='ann') $('#alist').innerHTML = tplAnnList();
   if (S.tab==='ev') $('#elist').innerHTML = tplEvList();
+  if (S.tab==='com') $('#cm').innerHTML = S.com.map(c => `<div class="it"><div><b>${esc(c.name)}</b> <small class="muted">${fmtDT(c.createdAt)}</small><p>${esc(c.text)}</p></div><button class="btn ln sm" style="color:var(--red)" data-cdel="${c.id}">حذف</button></div>`).join('') || '<div class="empty">لا منشورات بعد</div>';
   if (S.tab==='log') $('#lg').innerHTML = S.log.map(l => `<div class="it"><span>${esc(l.text)}</span><span class="muted">${fmtDT(l.at)} · ${esc(l.by)}</span></div>`).join('') || '<div class="empty">لا عمليات بعد</div>';
 }
 
@@ -286,7 +289,10 @@ async function setStatus(id, st) {
   if (st==='accepted' && (a.status||'new')!=='accepted' && cnt('accepted') >= (+S.set.capacity||0) && !confirm('السعة مكتملة. هل تريد القبول رغم ذلك؟')) return;
   await updateDoc(doc(db,'applications',id), { status:st, note, updatedAt:serverTimestamp() });
   for (const v of [a.phone, a.email].filter(Boolean)) { try { await setDoc(doc(db,'statuses', await hash(v)), { status:st, updatedAt:serverTimestamp() }); } catch(e) {} }
-  logAct(`${ST[st]}: ${a.name}`); toast('تم: ' + ST[st]); closeM();
+  // العضوية: مفتاح المستند = البريد بأحرف صغيرة. عند «قبول» ينشأ المستند فيستطيع صاحبه دخول «مساحتي»، وعند أي حالة أخرى يُحذف فتُسحب الصلاحية
+  const ek = String(a.email||'').trim().toLowerCase();
+  if (ek) { try { if (st==='accepted') await setDoc(doc(db,'members',ek), { status:'accepted', name:a.name||'', appId:id, at:serverTimestamp() }); else await deleteDoc(doc(db,'members',ek)); } catch(e) { toast('تعذّر تحديث العضوية: '+(e.code||e.message)); } }
+  logAct(`${ST[st]}: ${a.name}`); toast('تم: ' + ST[st] + (st==='accepted' ? ' — فُعّلت مساحته' : '')); closeM();
 }
 const closeM = () => { $('#modal').hidden = true; $('#modal').innerHTML = ''; };
 // تصدير CSV (يفتح في Excel بالعربية بفضل BOM)
@@ -344,7 +350,7 @@ function tplSet() {
     <div class="row2"><label>السعة (عدد المقاعد)<input id="sc" type="number" min="0" value="${esc(s.capacity)}"></label><label>الموعد النهائي للتسجيل<input id="sd" type="date" value="${esc(s.deadline||'')}"></label></div>
     <label>ملاحظة الرسوم (للاستخدام الداخلي)<input id="sfee" value="${esc(s.fee||'')}" maxlength="200"></label>
     <button class="btn">حفظ الإعدادات</button></form></div>
-    <div class="card"><h3>أدوات</h3><div class="acts"><button class="btn ln" id="bk">نسخة احتياطية (JSON)</button><button class="btn ln" id="rs">إعادة مزامنة حالات التتبع</button></div>
+    <div class="card"><h3>أدوات</h3><div class="acts"><button class="btn ln" id="bk">نسخة احتياطية (JSON)</button><button class="btn ln" id="rs">إعادة مزامنة الحالات والعضويات</button></div>
     <p class="muted" style="margin-top:10px">المزامنة تعيد كتابة حالة كل طلب في صفحة «تتبّع الطلب» العامة، وتفيد إن لوحظ اختلاف.</p></div>
     <!-- هنا يمكنك إضافة المزيد من الإعدادات... -->`;
 }
@@ -360,6 +366,7 @@ document.addEventListener('click', async e => {
     if (q('[data-close]') || t.id==='modal') return closeM();
     if (q('[data-set]')) return setStatus($('#modal').dataset.id, q('[data-set]').dataset.set);
     if (q('[data-del]')) { if (confirm('حذف الطلب نهائيًا؟')) { const a = S.apps.find(x=>x.id===q('[data-del]').dataset.del); await deleteDoc(doc(db,'applications',a.id)); logAct('حذف طلب: '+a.name); closeM(); toast('تم الحذف'); } return; }
+    if (q('[data-cdel]')) { if (confirm('حذف المنشور؟')) { await deleteDoc(doc(db,'community',q('[data-cdel]').dataset.cdel)); logAct('حذف منشور من المجتمع'); } return; }
     if (t.id==='csv') return exportCSV(filtered(), 'applications.csv');
     // إعلانات
     if (q('[data-aedit]')) { const a = S.ann.find(x=>x.id===q('[data-aedit]').dataset.aedit); $('#aid').value=a.id; $('#at').value=a.title; $('#ab').value=a.body; $('#ak').value=a.kind||'normal'; $('#ap').checked=!!a.pinned; $('#au').checked=!!a.published; $('#ax').value=a.expires?locIn(toD(a.expires)).slice(0,10):''; return scrollTo(0,0); }
@@ -372,7 +379,7 @@ document.addEventListener('click', async e => {
     if (t.id==='ec') return $('#ef').reset() || ($('#eid').value='');
     // أدوات
     if (t.id==='bk') { const l=document.createElement('a'); l.href=URL.createObjectURL(new Blob([JSON.stringify({apps:S.apps,ann:S.ann,ev:S.ev,set:S.set},null,1)],{type:'application/json'})); l.download='boussole-backup-'+new Date().toISOString().slice(0,10)+'.json'; l.click(); return; }
-    if (t.id==='rs') { let n=0; for (const a of S.apps) for (const v of [a.phone,a.email].filter(Boolean)) { await setDoc(doc(db,'statuses',await hash(v)),{status:a.status||'new',updatedAt:serverTimestamp()}); n++; } logAct('مزامنة حالات التتبع'); return toast('تمت مزامنة '+n+' مفتاحًا'); }
+    if (t.id==='rs') { let n=0; for (const a of S.apps) for (const v of [a.phone,a.email].filter(Boolean)) { await setDoc(doc(db,'statuses',await hash(v)),{status:a.status||'new',updatedAt:serverTimestamp()}); n++; } const ek = String(a.email||'').trim().toLowerCase(); if (ek && a.status==='accepted') await setDoc(doc(db,'members',ek),{status:'accepted',name:a.name||'',appId:a.id,at:serverTimestamp()}); logAct('مزامنة حالات التتبع'); return toast('تمت مزامنة '+n+' مفتاحًا'); }
   } catch (err) { toast('تعذّرت العملية: ' + (err.code||err.message)); }
 });
 // عناصر التصفية
